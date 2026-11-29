@@ -1,19 +1,23 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { fn } from 'storybook/test';
 
-import { ThemeSwitch } from './theme-switch';
+import { organizationMap } from '@/const/organizations';
+
+import OrgSelector from './org-selector';
 
 const meta = {
-  title: 'Components/ThemeSwitch',
-  component: ThemeSwitch,
+  title: 'Components/OrgSelector',
+  component: OrgSelector,
   tags: ['autodocs'],
-} satisfies Meta<typeof ThemeSwitch>;
+} satisfies Meta<typeof OrgSelector>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {
   args: {
-    className: undefined,
-    classNames: undefined,
+    items: organizationMap,
+    selectedKey: 'Nijisanji',
+    onChange: fn(),
   },
 };

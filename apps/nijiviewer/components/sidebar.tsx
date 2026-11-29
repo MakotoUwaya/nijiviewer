@@ -87,7 +87,7 @@ export function Sidebar({
   const SidebarContent = (
     <div className="flex flex-col h-full px-4 py-5 space-y-7 overflow-y-auto">
       {/* ライバー検索セクション（罫線ではなく余白でまとまりを分離） */}
-      <section className="min-w-0">
+      <section className="min-w-0" data-testid="sidebar-search">
         <h3 className="text-xs font-semibold text-default-500 mb-2.5 px-1">Search</h3>
         <div className="w-full min-w-0">
           <Suspense fallback={<div className="h-10 w-full bg-content2 rounded-lg animate-pulse" />}>

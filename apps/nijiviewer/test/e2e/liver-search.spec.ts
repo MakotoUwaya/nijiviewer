@@ -14,7 +14,7 @@ test.describe('ライバー検索機能のテスト', () => {
       await menuToggle.click();
     }
 
-    const searchBox = page.getByPlaceholder('Search Liver Name...');
+    const searchBox = page.getByTestId('sidebar-search').getByPlaceholder('Search Liver Name...');
     await expect(searchBox).toBeVisible();
     await searchBox.fill('はなび');
 

@@ -1,0 +1,4 @@
+{
+  "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md}": ["oxfmt -c .oxfmtrc.json --write"],
+  "*.{ts,tsx,js,jsx,mjs,cjs}": ["oxlint -c .oxlintrc.json"]
+}

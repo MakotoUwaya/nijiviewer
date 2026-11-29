@@ -27,8 +27,22 @@ beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
 });
 
+const mockRouter = {
+  push: vi.fn(),
+  replace: vi.fn(),
+  prefetch: vi.fn(),
+};
+
+const mockSearchParams = {
+  get: vi.fn(),
+};
+
 beforeEach(() => {
   resetSupabaseMock();
+  mockRouter.push.mockReset();
+  mockRouter.replace.mockReset();
+  mockRouter.prefetch.mockReset();
+  mockSearchParams.get.mockReset();
 });
 
 afterEach(() => {
@@ -41,14 +55,8 @@ afterAll(() => {
 });
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({
-    push: vi.fn(),
-    replace: vi.fn(),
-    prefetch: vi.fn(),
-  }),
-  useSearchParams: () => ({
-    get: vi.fn(),
-  }),
+  useRouter: () => mockRouter,
+  useSearchParams: () => mockSearchParams,
   usePathname: () => '',
 }));
 

@@ -1,0 +1,2 @@
+pnpm exec lint-staged
+node scripts/check-rsc-heroui.mjs apps/nijiviewer/app

@@ -1,5 +1,19 @@
 {
+  "name": "nijiviewer",
   "private": true,
+  "homepage": "https://github.com/MakotoUwaya/nijiviewer#readme",
+  "bugs": {
+    "url": "https://github.com/MakotoUwaya/nijiviewer/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MakotoUwaya/nijiviewer.git"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "viewer": "pnpm --filter @oichan/nijiviewer",
     "voice": "pnpm --filter @oichan/voice-generator",
@@ -10,22 +24,24 @@
     "dev": "turbo run dev",
     "lint": "turbo run lint",
     "format": "turbo run format",
-    "spell-check": "cspell \"(apps|packages)/*/src/**/*.{ts,tsx,js,jsx}\" --quiet",
     "test": "turbo run test",
     "test:coverage": "turbo run test:coverage && node scripts/merge-coverage.mjs",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:debug": "playwright test --debug",
     "test:e2e:report": "playwright show-report",
-    "test:e2e:codegen": "playwright codegen http://localhost:3000"
+    "test:e2e:codegen": "playwright codegen http://localhost:3000",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
     "cspell": "10.5.2",
     "dotenv": "18.0.10",
+    "husky": "^9.1.7",
     "istanbul-lib-coverage": "3.2.2",
     "istanbul-lib-report": "3.0.1",
     "istanbul-reports": "3.2.0",
+    "lint-staged": "^17.6.3",
     "msw": "3.0.7",
     "msw-storybook-addon": "3.0.3",
     "oxfmt": "0.80.0",
@@ -33,19 +49,5 @@
     "tsconfig": "workspace:*",
     "turbo": "2.11.13"
   },
-  "name": "nijiviewer",
-  "packageManager": "pnpm@12.16.1",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/MakotoUwaya/nijiviewer.git"
-  },
-  "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/MakotoUwaya/nijiviewer/issues"
-  },
-  "homepage": "https://github.com/MakotoUwaya/nijiviewer#readme",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ]
+  "packageManager": "pnpm@12.16.1"
 }
