@@ -35,7 +35,6 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
-    "cspell": "10.5.2",
     "dotenv": "18.0.10",
     "husky": "^9.1.7",
     "istanbul-lib-coverage": "3.2.2",

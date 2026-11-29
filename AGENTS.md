@@ -1,7 +1,7 @@
 # Nijiviewer — AI エージェント向け開発ガイド
 
 Turborepo モノレポ（メインアプリ: `apps/nijiviewer`）。新規アプリのパッケージ名は `@oichan/` プレフィックスを使用する。
-ルート構成・データフロー・主要 DB テーブル・Context 一覧は [アーキテクチャ詳細リファレンス](file:///C:/Users/makot/ghq/github.com/MakotoUwaya/nijiviewer/references/nijiviewer-architecture.md) を参照。進捗・設計判断は `memory-bank/` に記録する。
+ルート構成・データフロー・主要 DB テーブル・Context 一覧は [アーキテクチャ詳細リファレンス](./references/nijiviewer-architecture.md) を参照。進捗・設計判断は `memory-bank/` に記録する。
 
 ---
 

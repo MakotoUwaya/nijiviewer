@@ -11,7 +11,7 @@
     "lint:fix": "oxlint -c ../../.oxlintrc.json --fix .",
     "format": "oxfmt -c ../../.oxfmtrc.json --write .",
     "test": "vitest run",
-    "test:unit": "vitest run --project=unit",
+    "test:unit": "cross-env VITEST_UNIT_ONLY=1 vitest run --project=unit",
     "test:storybook": "vitest run --project=storybook",
     "test:coverage": "vitest run --coverage",
     "coverage": "vitest run --coverage",

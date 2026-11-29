@@ -43,6 +43,7 @@ export function defineAppVitestConfig({
   chromatic = false,
 }: AppVitestConfigOptions): UserConfig {
   const alias = { '@': appDir };
+  const isUnitOnly = process.env.VITEST_UNIT_ONLY === '1';
 
   return {
     resolve: { alias },
@@ -59,27 +60,31 @@ export function defineAppVitestConfig({
             exclude: ['**/node_modules/**', '**/dist/**', 'test/e2e/**', '.next/**'],
           },
         },
-        {
-          plugins: [
-            storybookTest({ configDir: resolve(appDir, '.storybook') }),
-            ...(chromatic ? [chromaticPlugin({ turboSnap: true })] : []),
-          ],
-          resolve: { alias },
-          test: {
-            name: 'storybook',
-            browser: {
-              enabled: true,
-              provider: playwright(),
-              headless: true,
-              instances: [{ browser: 'chromium' }],
-            },
-            api: {
-              port: 51300,
-              strictPort: false,
-              host: '127.0.0.1',
-            },
-          },
-        },
+        ...(isUnitOnly
+          ? []
+          : [
+              {
+                plugins: [
+                  storybookTest({ configDir: resolve(appDir, '.storybook') }),
+                  ...(chromatic ? [chromaticPlugin({ turboSnap: true })] : []),
+                ],
+                resolve: { alias },
+                test: {
+                  name: 'storybook',
+                  browser: {
+                    enabled: true,
+                    provider: playwright(),
+                    headless: true,
+                    instances: [{ browser: 'chromium' }],
+                  },
+                  api: {
+                    port: 51300,
+                    strictPort: false,
+                    host: '127.0.0.1',
+                  },
+                },
+              },
+            ]),
       ],
       coverage: {
         provider: 'v8',
