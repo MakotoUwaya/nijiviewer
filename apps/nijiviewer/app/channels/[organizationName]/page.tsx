@@ -32,7 +32,7 @@ export default async function ChannelsPage({ params }: Props) {
   const channels = await fetchAllChannelsByOrg(decodedOrg);
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 py-6">
+    <div className="w-full py-6 sm:py-8">
       <ChannelList organization={currentOrg} channels={channels} />
     </div>
   );

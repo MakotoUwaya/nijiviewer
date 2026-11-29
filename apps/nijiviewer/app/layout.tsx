@@ -6,9 +6,9 @@ import InAppYouTubePlayer from '@/components/in-app-youtube-player';
 import { LayoutComponent } from '@/components/layout-component';
 import { MobileBottomNav } from '@/components/mobile-bottom-nav';
 import { Navbar } from '@/components/navbar';
-import { fontSans } from '@/config/fonts';
+import { fontJp, fontSans } from '@/config/fonts';
 import { siteConfig } from '@/config/site';
-import { PreferencesProvider } from '@/context/preferences-context'; // Added
+import { PreferencesProvider } from '@/context/preferences-context';
 import { SidebarProvider } from '@/context/sidebar-context';
 import { YouTubePlayerProvider } from '@/hooks/useYouTubePlayerContext';
 import Metrics from '@/metrics';
@@ -31,16 +31,22 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: 'white' },
-    { media: '(prefers-color-scheme: dark)', color: 'black' },
+    { media: '(prefers-color-scheme: light)', color: '#F8FAFC' },
+    { media: '(prefers-color-scheme: dark)', color: '#0B0D12' },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }): JSX.Element {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="ja" suppressHydrationWarning>
       <head />
-      <body className={clsx('min-h-screen bg-background font-sans antialiased', fontSans.variable)}>
+      <body
+        className={clsx(
+          'min-h-screen bg-background text-foreground font-sans antialiased selection:bg-primary/20 selection:text-foreground',
+          fontSans.variable,
+          fontJp.variable,
+        )}
+      >
         <Providers themeProps={{ attribute: 'class', defaultTheme: 'dark' }}>
           <SidebarProvider>
             <PreferencesProvider>

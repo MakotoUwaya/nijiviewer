@@ -35,11 +35,9 @@ export default async function LiverPage({ params, searchParams }: Props): Promis
   }
 
   return (
-    <section className="flex flex-col w-full gap-4 p-4">
+    <section className="flex flex-col w-full gap-6 py-6 sm:py-8">
       <LiverProfile channel={channel} />
-      <div className="mt-4">
-        <VideoTabs channelId={channelId} initialCategory={parseVideoCategory(category)} />
-      </div>
+      <VideoTabs channelId={channelId} initialCategory={parseVideoCategory(category)} />
     </section>
   );
 }

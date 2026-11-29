@@ -1,11 +1,12 @@
 'use client';
 
-import { SignalIcon } from '@heroicons/react/24/solid';
-import { Card, CardFooter, CardHeader, Chip, Image, Spinner, Tooltip, User } from '@heroui/react';
+import { LockClosedIcon, SignalIcon } from '@heroicons/react/24/solid';
+import { Avatar, Card, Image, Spinner, Tooltip } from '@heroui/react';
+import clsx from 'clsx';
 import { DateTime } from 'luxon';
 import { usePathname, useRouter } from 'next/navigation';
 import type { JSX, MouseEvent } from 'react';
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 
 import { useYouTubePlayer } from '@/hooks/useYouTubePlayerContext';
 import type { StreamVideo } from '@/lib/holodex';
@@ -24,24 +25,41 @@ export default function VideoCardStream(
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
+  const [useHqFallback, setUseHqFallback] = useState(false);
   const { playVideo } = useYouTubePlayer();
-  // YouTubeの動画IDの形式であれば、YouTubeの動画として扱う
+  // YouTubeの動画ID形式（11文字）であればインアプリ再生対象とする
   const isYouTubeVideo = /^[a-zA-Z0-9_-]{11}$/.test(video.id || '');
 
   const channelGroup = getChannelGroup(video.channel);
   const channelDescription = `${video.channel.org}${channelGroup ? ` / ${channelGroup}` : ''}`;
-  const canShowViewer = video.topic_id !== 'membersonly';
-  const viewersCount = canShowViewer
-    ? `${video.live_viewers?.toLocaleString() || ''} watching now `
-    : '';
+  const isMembersOnly = video.topic_id === 'membersonly';
+  const liveViewerNumber =
+    !isMembersOnly && typeof video.live_viewers === 'number' && video.live_viewers > 0
+      ? video.live_viewers.toLocaleString('ja-JP')
+      : null;
+
   const isPast = video.status === 'past';
+  const relativeStart = video.start_actual
+    ? DateTime.fromISO(video.start_actual).toRelative() || ''
+    : '';
+  const scheduledClock =
+    video.status === 'upcoming' && video.start_scheduled
+      ? DateTime.fromISO(video.start_scheduled).toFormat('MM/dd HH:mm')
+      : '';
+
   const videoStatusText = isPast
     ? getStarted(video.available_at || '')
     : video.started
-      ? `${viewersCount}Started streaming ${
-          video.start_actual ? DateTime.fromISO(video.start_actual).toRelative() : ''
-        }`
+      ? relativeStart
+        ? `Started ${relativeStart}`
+        : 'Streaming now'
       : getVideoStatusText(video.start_scheduled);
+
+  const tooltipText =
+    liveViewerNumber && video.started
+      ? `${liveViewerNumber} watching · ${videoStatusText}`
+      : videoStatusText;
+
   const liverChannelPath = `/liver/${video.channel.id}`;
 
   const handleVideoClick = (e: MouseEvent) => {
@@ -73,82 +91,111 @@ export default function VideoCardStream(
   };
 
   return (
-    <div className={video.className || 'p-2 w-full md:w-[33%] xl:w-[20%]'}>
-      <Card className="h-full flex flex-col">
-        <CardHeader className="absolute z-20 p-1 flex-col items-start">
-          <Chip color="default" radius="sm" size="sm" variant="faded">
-            {video.topic_id ? video.topic_id.replace(/_/g, ' ') : video.type}
-          </Chip>
-        </CardHeader>
+    <div className={clsx('w-full h-full', video.className)}>
+      <Card className="group h-full flex flex-col bg-content1 border border-divider hover:border-default-300 dark:hover:border-default-200 shadow-none rounded-xl overflow-hidden transition-colors duration-150">
+        {/* サムネイル領域 */}
         <button
           type="button"
           onClick={handleVideoClick}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              handleVideoClick(e as unknown as MouseEvent);
-            }
-          }}
-          className="cursor-pointer w-full bg-transparent border-none p-0 flex-shrink-0"
+          className="cursor-pointer w-full bg-transparent border-none p-0 flex-shrink-0 text-left focus-visible:outline-2 focus-visible:outline-primary"
+          aria-label={`${video.title} を再生`}
         >
-          <div className="relative w-full aspect-video">
+          <div className="relative w-full aspect-video bg-content2 overflow-hidden">
             <Image
               alt={video.title}
-              className="absolute top-0 left-0 w-full h-full object-cover"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.02]"
               removeWrapper
               radius="none"
-              src={getImageUrl(`https://i.ytimg.com/vi/${video.id}/sddefault.jpg`)}
+              src={getImageUrl(
+                `https://i.ytimg.com/vi/${video.id}/${useHqFallback ? 'hqdefault' : 'sddefault'}.jpg`,
+              )}
+              onError={() => {
+                if (!useHqFallback) setUseHqFallback(true);
+              }}
               crossOrigin="anonymous"
             />
+            {isMembersOnly && (
+              <div className="absolute top-2 left-2 z-20 bg-black/75 backdrop-blur-sm text-amber-300 text-[11px] font-medium px-2 py-0.5 rounded-md flex items-center gap-1">
+                <LockClosedIcon className="w-3 h-3" />
+                <span>Members</span>
+              </div>
+            )}
             {video.status === 'live' ? (
-              <div className="absolute bottom-1 right-1 bg-red-600 text-white text-xs px-1.5 py-0.5 rounded z-20 flex items-center gap-1">
+              <div className="absolute bottom-2 right-2 bg-danger text-white text-[11px] leading-none px-2 py-1 rounded-md z-20 flex items-center gap-1 shadow-sm">
                 <SignalIcon className="w-3 h-3" />
-                <span className="font-bold">LIVE</span>
+                <span className="font-bold tracking-wide">LIVE</span>
+              </div>
+            ) : scheduledClock ? (
+              <div className="absolute bottom-2 right-2 bg-black/80 backdrop-blur-sm text-white text-[11px] font-medium leading-none px-2 py-1 rounded-md z-20 tabular-nums">
+                {scheduledClock}
               </div>
             ) : (
               video.duration > 0 && (
-                <div className="absolute bottom-1 right-1 bg-black/80 text-white text-xs px-1.5 py-0.5 rounded z-20">
+                <div className="absolute bottom-2 right-2 bg-black/80 text-white text-[11px] font-medium leading-none px-1.5 py-1 rounded-md z-20 tabular-nums">
                   {formatVideoDuration(video.duration)}
                 </div>
               )
             )}
           </div>
         </button>
-        <CardFooter className="mt-auto p-0 z-10 w-full">
-          <div className="flex flex-col w-full px-1">
-            <p className="text-tiny break-words line-clamp-2 h-[32px] my-1">{video.title}</p>
+
+        {/* 情報領域：タイトル → ライバー → 視聴数・時刻 */}
+        <div className="flex flex-col flex-1 justify-between p-3 gap-2.5">
+          <button
+            type="button"
+            onClick={handleVideoClick}
+            className="cursor-pointer bg-transparent border-none p-0 text-left w-full focus-visible:outline-2 focus-visible:outline-primary rounded-sm"
+          >
+            <h3 className="text-sm font-semibold leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-2 min-h-[2.5rem] break-words">
+              {video.title}
+            </h3>
+          </button>
+
+          <div className="flex flex-col gap-1.5 mt-auto">
             <div className="relative">
               <button
                 type="button"
                 onMouseEnter={handleChannelHover}
                 onClick={handleChannelClick}
-                className="cursor-pointer bg-transparent border-none p-0 w-full text-left"
+                className="cursor-pointer bg-transparent border-none p-0 w-full text-left flex items-center gap-2.5 group/channel rounded-md focus-visible:outline-2 focus-visible:outline-primary"
                 aria-label={`${video.channel.name}のチャンネルページに移動`}
               >
-                <User
-                  avatarProps={{
-                    src: getImageUrl(video.channel.photo),
-                    className: 'min-w-10',
-                  }}
-                  classNames={{
-                    base: 'self-start',
-                    name: 'line-clamp-1',
-                    description: 'line-clamp-1',
-                  }}
-                  description={channelDescription}
-                  name={video.channel.name}
+                <Avatar
+                  src={getImageUrl(video.channel.photo)}
+                  alt={video.channel.name}
+                  className="w-8 h-8 flex-shrink-0"
                 />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-medium text-foreground group-hover/channel:text-primary transition-colors truncate">
+                    {video.channel.name}
+                  </p>
+                  <p className="text-[11px] text-default-500 truncate">{channelDescription}</p>
+                </div>
               </button>
               {isPending && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-medium">
+                <div className="absolute inset-0 flex items-center justify-center bg-background/60 rounded-md">
                   <Spinner color="primary" size="sm" />
                 </div>
               )}
             </div>
-            <Tooltip content={videoStatusText} delay={1000} placement="bottom-start" size="sm">
-              <p className="text-tiny p-1 truncate">{videoStatusText}</p>
+
+            <Tooltip content={tooltipText} delay={800} placement="bottom-start" size="sm">
+              <div className="flex items-center gap-1.5 text-xs text-default-500 tabular-nums pt-1 border-t border-divider/60 truncate">
+                {liveViewerNumber && video.started && (
+                  <>
+                    <span className="font-semibold text-danger flex-shrink-0">
+                      {liveViewerNumber} 視聴中
+                    </span>
+                    <span aria-hidden="true" className="text-default-300">
+                      ·
+                    </span>
+                  </>
+                )}
+                <span className="truncate">{videoStatusText}</span>
+              </div>
             </Tooltip>
           </div>
-        </CardFooter>
+        </div>
       </Card>
     </div>
   );

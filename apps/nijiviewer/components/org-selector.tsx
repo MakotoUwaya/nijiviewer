@@ -2,6 +2,7 @@ import { Avatar, Select, SelectItem } from '@heroui/react';
 import type { JSX } from 'react';
 
 import type { Organization } from '@/lib/holodex';
+import { getImageUrl } from '@/lib/image-utils';
 import { sendOrganizationChangeEvent } from '@/metrics/events';
 
 type OrgSelectorProps = {
@@ -21,12 +22,18 @@ export default function OrgSelector({
 
   return (
     <Select
-      aria-labelledby="Organization Selector"
+      aria-label="Organization Selector"
       data-testid="org-selector"
       className={className}
+      classNames={{
+        trigger:
+          'bg-content2 hover:bg-content3/80 border border-divider shadow-none rounded-lg min-h-10 h-10',
+        popoverContent: 'bg-content1 border border-divider',
+      }}
       defaultSelectedKeys={isKeyInCollection ? [selectedKey] : []}
       selectedKeys={isKeyInCollection ? [selectedKey] : []}
       items={items}
+      placeholder="組織を選択..."
       onChange={(e) => {
         const organization = items.find((i) => i.id === e.target.value);
         if (organization) {
@@ -36,36 +43,36 @@ export default function OrgSelector({
       }}
       renderValue={(selectedItems) => {
         return selectedItems.map((item) => (
-          <div key={item.key} className="flex items-center gap-2">
+          <div key={item.key} className="flex items-center gap-2 min-w-0">
             <Avatar
               alt={item.data?.name}
-              className="flex-shrink-0"
+              className="flex-shrink-0 w-6 h-6"
               size="sm"
               src={
                 item.data
-                  ? `https://holodex.net/statics/channelImg/${item.data.channelId}/100.png`
+                  ? getImageUrl(
+                      `https://holodex.net/statics/channelImg/${item.data.channelId}/100.png`,
+                    )
                   : undefined
               }
             />
-            <div className="flex flex-col">
-              <span>{item.data?.name}</span>
-            </div>
+            <span className="text-sm font-medium truncate">{item.data?.name}</span>
           </div>
         ));
       }}
     >
       {(organization) => (
         <SelectItem key={organization.id} textValue={organization.name}>
-          <div className="flex gap-2 items-center">
+          <div className="flex gap-2.5 items-center">
             <Avatar
               alt={organization.name}
-              className="flex-shrink-0"
+              className="flex-shrink-0 w-6 h-6"
               size="sm"
-              src={`https://holodex.net/statics/channelImg/${organization.channelId}/100.png`}
+              src={getImageUrl(
+                `https://holodex.net/statics/channelImg/${organization.channelId}/100.png`,
+              )}
             />
-            <div className="flex flex-col">
-              <span className="text-small">{organization.name}</span>
-            </div>
+            <span className="text-sm">{organization.name}</span>
           </div>
         </SelectItem>
       )}

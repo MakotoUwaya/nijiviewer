@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/font/google', () => ({
   Inter: () => ({ variable: '--font-sans', className: 'font-sans' }),
+  Noto_Sans_JP: () => ({ variable: '--font-jp', className: 'font-jp' }),
   Fira_Code: () => ({ variable: '--font-mono', className: 'font-mono' }),
 }));
 

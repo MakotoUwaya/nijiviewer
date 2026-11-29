@@ -46,9 +46,9 @@ function isVideoCategory(value: string | null): value is VideoCategory {
 
 function renderTitle(label: string, description: string): ReactNode {
   return (
-    <span className="flex flex-col text-left leading-tight">
-      <span>{label}</span>
-      <span className="text-xs font-normal text-default-500">{description}</span>
+    <span className="flex flex-col sm:flex-row sm:items-baseline sm:gap-2 text-left leading-tight">
+      <span className="text-sm font-semibold">{label}</span>
+      <span className="text-[11px] font-normal text-default-500">{description}</span>
     </span>
   );
 }
@@ -78,11 +78,11 @@ export default function VideoTabs({ channelId, initialCategory = 'videos' }: Vid
         aria-label="Video types"
         classNames={{
           base: 'w-full',
-          tabList: 'w-full gap-1 rounded-md border border-default-200 bg-default-50 p-1',
-          cursor: 'rounded-sm',
-          tab: 'h-auto flex-1 px-3 py-2',
-          tabContent: 'group-data-[selected=true]:text-primary',
-          panel: 'px-0 pt-4',
+          tabList: 'w-full sm:w-auto gap-1 rounded-xl border border-divider bg-content2 p-1',
+          cursor: 'rounded-lg bg-content1 shadow-none border border-divider/80',
+          tab: 'h-auto flex-1 sm:flex-initial px-4 py-2',
+          tabContent: 'text-default-600 group-data-[selected=true]:text-foreground',
+          panel: 'px-0 pt-5',
         }}
         selectedKey={selectedCategory}
         onSelectionChange={onSelectionChange}

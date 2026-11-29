@@ -1,7 +1,8 @@
 'use client';
 
+import { ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
 import { SignalIcon } from '@heroicons/react/24/solid';
-import { Card, CardFooter, CardHeader, Chip, Image, User } from '@heroui/react';
+import { Avatar, Card, Image } from '@heroui/react';
 import { DateTime } from 'luxon';
 import type { JSX } from 'react';
 
@@ -10,7 +11,11 @@ import { formatVideoDuration, getChannelGroup, getVideoStatusText } from '@/lib/
 import { getImageUrl } from '@/lib/image-utils';
 
 const getDomain = (url: string): string => {
-  return new URL(url).hostname;
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return 'External';
+  }
 };
 
 export default function VideoCardPlaceholder(
@@ -18,66 +23,83 @@ export default function VideoCardPlaceholder(
 ): JSX.Element {
   const channelGroup = getChannelGroup(video.channel);
   const channelDescription = `${video.channel.org}${channelGroup ? ` / ${channelGroup}` : ''}`;
+  const domain = getDomain(video.link);
+  const relativeActual = video.start_actual
+    ? DateTime.fromISO(video.start_actual).toRelative()
+    : null;
   const videoStatusText = video.started
-    ? `Live - ${getDomain(video.link)} Started streaming ${
-        video.start_actual ? DateTime.fromISO(video.start_actual).toRelative() : ''
-      }`
-    : getVideoStatusText(video.start_scheduled);
+    ? relativeActual
+      ? `${domain} · Started ${relativeActual}`
+      : domain
+    : getVideoStatusText(video.start_scheduled) || domain;
+  const displayTitle = video.jp_name || video.title;
+
   return (
-    <div className="p-2 w-full md:w-[33%] xl:w-[20%]">
-      <Card>
-        {video.topic_id && (
-          <CardHeader className="absolute z-20 p-1 flex-col items-start">
-            <Chip color="default" radius="sm" size="sm" variant="faded">
-              {video.topic_id.replace(/_/g, ' ')}
-            </Chip>
-          </CardHeader>
-        )}
-        <a href={video.link} rel="noopener noreferrer" target="_blank">
-          <div className="relative w-full aspect-video">
+    <div className="w-full h-full">
+      <Card className="group h-full flex flex-col bg-content1 border border-divider hover:border-default-300 dark:hover:border-default-200 shadow-none rounded-xl overflow-hidden transition-colors duration-150">
+        <a
+          href={video.link}
+          rel="noopener noreferrer"
+          target="_blank"
+          className="block w-full flex-shrink-0 focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          <div className="relative w-full aspect-video bg-content2 overflow-hidden">
             <Image
-              alt={video.jp_name || video.title}
-              className="absolute top-0 left-0 w-full h-full object-cover"
+              alt={displayTitle}
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.02]"
               removeWrapper
               radius="none"
               src={getImageUrl(video.thumbnail)}
               crossOrigin="anonymous"
             />
+            <div className="absolute top-2 left-2 z-20 bg-black/75 backdrop-blur-sm text-white text-[11px] font-medium px-2 py-0.5 rounded-md flex items-center gap-1">
+              <span>{domain}</span>
+              <ArrowTopRightOnSquareIcon className="w-3 h-3" />
+            </div>
             {video.status === 'live' ? (
-              <div className="absolute bottom-1 right-1 bg-red-600 text-white text-xs px-1.5 py-0.5 rounded z-20 flex items-center gap-1">
+              <div className="absolute bottom-2 right-2 bg-danger text-white text-[11px] leading-none px-2 py-1 rounded-md z-20 flex items-center gap-1 shadow-sm">
                 <SignalIcon className="w-3 h-3" />
-                <span className="font-bold">LIVE</span>
+                <span className="font-bold tracking-wide">LIVE</span>
               </div>
             ) : (
               video.duration > 0 && (
-                <div className="absolute bottom-1 right-1 bg-black/80 text-white text-xs px-1.5 py-0.5 rounded z-20">
+                <div className="absolute bottom-2 right-2 bg-black/80 text-white text-[11px] font-medium leading-none px-1.5 py-1 rounded-md z-20 tabular-nums">
                   {formatVideoDuration(video.duration)}
                 </div>
               )
             )}
           </div>
         </a>
-        <CardFooter className="bottom-0 p-0 z-10">
-          <div className="flex flex-col w-full px-1">
-            <p className="text-tiny break-words line-clamp-2 h-[32px] my-1">
-              {video.jp_name || video.title}
+
+        <div className="flex flex-col flex-1 justify-between p-3 gap-2.5">
+          <a
+            href={video.link}
+            rel="noopener noreferrer"
+            target="_blank"
+            className="focus-visible:outline-2 focus-visible:outline-primary rounded-sm"
+          >
+            <h3 className="text-sm font-semibold leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-2 min-h-[2.5rem] break-words">
+              {displayTitle}
+            </h3>
+          </a>
+
+          <div className="flex flex-col gap-1.5 mt-auto">
+            <div className="flex items-center gap-2.5">
+              <Avatar
+                src={getImageUrl(video.channel.photo)}
+                alt={video.channel.name}
+                className="w-8 h-8 flex-shrink-0"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-medium text-foreground truncate">{video.channel.name}</p>
+                <p className="text-[11px] text-default-500 truncate">{channelDescription}</p>
+              </div>
+            </div>
+            <p className="text-xs text-default-500 tabular-nums pt-1 border-t border-divider/60 truncate">
+              {videoStatusText}
             </p>
-            <User
-              avatarProps={{
-                src: getImageUrl(video.channel.photo),
-                className: 'min-w-10',
-              }}
-              classNames={{
-                base: 'self-start',
-                name: 'line-clamp-1',
-                description: 'line-clamp-1',
-              }}
-              description={channelDescription}
-              name={video.channel.name}
-            />
-            <p className="text-tiny p-1 truncate">{videoStatusText}</p>
           </div>
-        </CardFooter>
+        </div>
       </Card>
     </div>
   );

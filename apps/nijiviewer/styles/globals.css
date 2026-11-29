@@ -1,6 +1,25 @@
 @import 'tailwindcss';
 @config "../tailwind.config.js";
 
+@layer base {
+  html {
+    color-scheme: light dark;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* 視差・アニメーション軽減設定を尊重 */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
 .video-trim {
   object-view-box: inset(12.5% 0);
 }

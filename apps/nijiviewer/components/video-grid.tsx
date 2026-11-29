@@ -57,7 +57,6 @@ export default function VideoGrid({ channelId, type }: VideoGridProps) {
         setVideos(fetchedVideos);
         setOffset(50);
 
-        // 取得した動画数が50未満の場合、これ以上データがないと判断
         if (fetchedVideos.length < 50) {
           setHasMore(false);
         }
@@ -86,7 +85,6 @@ export default function VideoGrid({ channelId, type }: VideoGridProps) {
       if (newVideos.length === 0) {
         setHasMore(false);
       } else {
-        // 重複する動画を除外して追加
         setVideos((prevVideos) => {
           const existingIds = new Set(prevVideos.map((v) => v.id));
           const uniqueNewVideos = newVideos.filter((v) => !existingIds.has(v.id));
@@ -94,7 +92,6 @@ export default function VideoGrid({ channelId, type }: VideoGridProps) {
         });
         setOffset((prevOffset) => prevOffset + newVideos.length);
 
-        // 取得した動画数が50未満の場合、これ以上データがないと判断
         if (newVideos.length < 50) {
           setHasMore(false);
         }
@@ -109,24 +106,22 @@ export default function VideoGrid({ channelId, type }: VideoGridProps) {
 
   useEffect(() => {
     const handleScroll = () => {
-      // スクロール位置が最下部近くに達したときに追加読み込み
       const scrollTop = window.scrollY;
       const windowHeight = window.innerHeight;
       const documentHeight = document.documentElement.scrollHeight;
 
-      // 最下部から200px以内に達した場合に追加読み込み
       if (scrollTop + windowHeight >= documentHeight - 200 && hasMore && !loadingMore && !loading) {
         loadMoreVideos();
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, [hasMore, loadingMore, loading, loadMoreVideos]);
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center py-12">
+      <div className="flex justify-center items-center py-16">
         <Spinner size="lg" />
       </div>
     );
@@ -134,8 +129,8 @@ export default function VideoGrid({ channelId, type }: VideoGridProps) {
 
   if (error) {
     return (
-      <div className="text-center py-12">
-        <p className="text-red-500">{error}</p>
+      <div className="text-center py-16">
+        <p className="text-danger text-sm font-medium">{error}</p>
       </div>
     );
   }
@@ -153,8 +148,8 @@ export default function VideoGrid({ channelId, type }: VideoGridProps) {
     };
 
     return (
-      <div className="text-center py-12">
-        <p className="text-default-500">{getEmptyMessage()}</p>
+      <div className="rounded-xl border border-divider bg-content1 text-center py-14 px-4">
+        <p className="text-sm text-default-500">{getEmptyMessage()}</p>
       </div>
     );
   }
@@ -162,8 +157,8 @@ export default function VideoGrid({ channelId, type }: VideoGridProps) {
   return (
     <>
       <div className="w-full">
-        <div className="flex flex-col md:flex-row flex-wrap">
-          {videos.map((v) => {
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+          {videos.map((v, index) => {
             switch (v.type) {
               case 'stream':
                 return <VideoCardStream key={v.id} {...v} started />;
@@ -172,23 +167,21 @@ export default function VideoGrid({ channelId, type }: VideoGridProps) {
               case 'placeholder':
                 return <VideoCardPlaceholder key={v.id} {...v} started />;
               default:
-                return <VideoCardSkeleton key={`skeleton-${crypto.randomUUID()}`} />;
+                return <VideoCardSkeleton key={`skeleton-${index}`} />;
             }
           })}
         </div>
 
-        {/* 追加読み込み中のインジケーター */}
         {loadingMore && (
           <div className="flex justify-center items-center py-8">
-            <Spinner size="md" />
-            <span className="ml-2 text-default-500">動画を読み込み中...</span>
+            <Spinner size="sm" />
+            <span className="ml-2 text-sm text-default-500">動画を読み込み中...</span>
           </div>
         )}
 
-        {/* 読み込み完了のメッセージ */}
         {!hasMore && videos.length > 0 && (
           <div className="text-center py-8">
-            <p className="text-default-500">すべての動画を表示しました</p>
+            <p className="text-xs text-default-500">すべての動画を表示しました</p>
           </div>
         )}
       </div>

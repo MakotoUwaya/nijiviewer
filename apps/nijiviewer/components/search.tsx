@@ -1,5 +1,6 @@
 'use client';
 
+import { XMarkIcon } from '@heroicons/react/24/outline';
 import { Input } from '@heroui/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useId, useState } from 'react';
@@ -10,6 +11,7 @@ import { supabase } from '@/lib/supabase';
 
 interface SearchProps {
   onSearch?: (value: string) => void;
+  placeholder?: string;
 }
 
 // 検索履歴の型定義
@@ -17,12 +19,13 @@ interface SearchHistory {
   search_word: string;
 }
 
-export function Search({ onSearch }: SearchProps) {
+export function Search({ onSearch, placeholder = 'Search Liver Name...' }: SearchProps) {
   const [mounted, setMounted] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [value, setValue] = useState(searchParams.get('q') || '');
-  const { user } = useAuth(); // 認証情報を取得
+  const queryParam = searchParams.get('q') || '';
+  const [value, setValue] = useState(queryParam);
+  const { user } = useAuth();
   const [searchHistories, setSearchHistories] = useState<SearchHistory[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchIconId = useId();
@@ -31,12 +34,15 @@ export function Search({ onSearch }: SearchProps) {
     setMounted(true);
   }, []);
 
+  useEffect(() => {
+    setValue(queryParam);
+  }, [queryParam]);
+
   // 検索履歴を取得する
   const fetchSearchHistories = useCallback(async () => {
     if (!user) return;
 
     try {
-      // 検索履歴をmodified_atの降順で取得
       const { data, error } = await supabase
         .from('liver_search_history')
         .select('search_word')
@@ -48,11 +54,9 @@ export function Search({ onSearch }: SearchProps) {
         return;
       }
 
-      // クライアントサイドで重複を除去して10件に制限
       const uniqueHistories: SearchHistory[] = [];
       const uniqueWords = new Set<string>();
 
-      // 最大10件まで一意の検索ワードを抽出
       for (const item of data) {
         if (!uniqueWords.has(item.search_word) && uniqueHistories.length < 10) {
           uniqueWords.add(item.search_word);
@@ -66,14 +70,12 @@ export function Search({ onSearch }: SearchProps) {
     }
   }, [user]);
 
-  // 初回ロード時と認証状態変更時に検索履歴を取得
   useEffect(() => {
     fetchSearchHistories();
   }, [fetchSearchHistories]);
 
   // 検索履歴を保存する関数
   const saveSearchHistory = async (searchWord: string) => {
-    // ユーザーIDがない場合（未ログイン）は何もしない
     if (!user) return;
 
     try {
@@ -86,7 +88,6 @@ export function Search({ onSearch }: SearchProps) {
         search_word: searchWord,
       });
 
-      // 検索履歴を再取得（UI更新のため）
       fetchSearchHistories();
     } catch (err) {
       console.error('検索履歴の保存中にエラーが発生しました:', err);
@@ -95,12 +96,11 @@ export function Search({ onSearch }: SearchProps) {
 
   // 検索履歴を削除する関数
   const deleteSearchHistory = async (searchWord: string, e: React.MouseEvent) => {
-    e.stopPropagation(); // 親要素のクリックイベントが発火するのを防止
+    e.stopPropagation();
 
     if (!user) return;
 
     try {
-      // 同じsearch_wordを持つ履歴をすべて削除
       const { error } = await supabase
         .from('liver_search_history')
         .delete()
@@ -112,7 +112,6 @@ export function Search({ onSearch }: SearchProps) {
         return;
       }
 
-      // 検索履歴を再取得（UI更新のため）
       fetchSearchHistories();
     } catch (err) {
       console.error('検索履歴の削除中にエラーが発生しました:', err);
@@ -134,11 +133,7 @@ export function Search({ onSearch }: SearchProps) {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setValue(e.target.value);
-    if (e.target.value.length > 0) {
-      setShowSuggestions(true);
-    } else {
-      setShowSuggestions(false);
-    }
+    setShowSuggestions(e.target.value.length > 0);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -147,14 +142,13 @@ export function Search({ onSearch }: SearchProps) {
     }
   };
 
-  // 候補をクリックしたとき
   const handleSuggestionClick = (suggestion: string) => {
     setValue(suggestion);
     executeSearch(suggestion);
   };
 
   if (!mounted) {
-    return <div className="w-full h-10 bg-default-100 dark:bg-default-50 rounded-medium" />;
+    return <div className="w-full h-10 bg-content2 rounded-lg" />;
   }
 
   return (
@@ -163,14 +157,15 @@ export function Search({ onSearch }: SearchProps) {
         classNames={{
           base: 'w-full h-10',
           mainWrapper: 'h-full',
-          input: 'text-medium',
-          inputWrapper: 'h-full font-normal bg-default-100 dark:bg-default-50',
+          input: 'text-sm',
+          inputWrapper:
+            'h-full font-normal bg-content2 hover:bg-content3/80 group-data-[focus=true]:bg-content1 border border-divider shadow-none rounded-lg',
         }}
-        placeholder="Search Liver Name..."
+        placeholder={placeholder}
         size="sm"
         startContent={
           <SearchIcon
-            className="text-xl text-default-400 pointer-events-none flex-shrink-0"
+            className="text-base text-default-400 pointer-events-none flex-shrink-0"
             role="img"
             aria-labelledby={searchIconId}
             aria-hidden="false"
@@ -185,53 +180,34 @@ export function Search({ onSearch }: SearchProps) {
         onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
       />
 
-      {/* サジェスト候補 */}
+      {/* 検索履歴サジェスト（テーマトークンに統一） */}
       {showSuggestions && searchHistories.length > 0 && (
-        <div className="absolute z-10 w-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg max-h-60 overflow-auto">
+        <div className="absolute z-30 w-full mt-1.5 bg-content1 border border-divider rounded-xl shadow-lg max-h-60 overflow-auto">
           <ul className="py-1" aria-label="検索履歴">
-            {searchHistories.map((history, index) => {
-              const deleteIconId = `${searchIconId}-delete-${index}`;
-              return (
-                <li
-                  key={history.search_word}
-                  className="px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer flex justify-between items-center"
-                  onClick={() => handleSuggestionClick(history.search_word)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleSuggestionClick(history.search_word);
-                    }
-                  }}
-                  aria-label={`検索履歴: ${history.search_word}`}
+            {searchHistories.map((history) => (
+              <li
+                key={history.search_word}
+                className="px-3 py-2 text-sm text-foreground hover:bg-content2 cursor-pointer flex justify-between items-center transition-colors"
+                onClick={() => handleSuggestionClick(history.search_word)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleSuggestionClick(history.search_word);
+                  }
+                }}
+                aria-label={`検索履歴: ${history.search_word}`}
+              >
+                <span className="truncate">{history.search_word}</span>
+                <button
+                  type="button"
+                  className="text-default-400 hover:text-danger focus-visible:outline-2 focus-visible:outline-primary ml-2 p-1 rounded-md hover:bg-content3 cursor-pointer transition-colors"
+                  onClick={(e) => deleteSearchHistory(history.search_word, e)}
+                  aria-label={`${history.search_word} を削除`}
                 >
-                  <span>{history.search_word}</span>
-                  <button
-                    type="button"
-                    className="text-gray-500 hover:text-red-500 focus:outline-none ml-2 p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-600 cursor-pointer"
-                    onClick={(e) => deleteSearchHistory(history.search_word, e)}
-                    aria-label={`${history.search_word} を削除`}
-                  >
-                    <svg
-                      role="img"
-                      aria-labelledby={deleteIconId}
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <title id={deleteIconId}>{`${history.search_word} を削除`}</title>
-                      <line x1="18" y1="6" x2="6" y2="18" />
-                      <line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
-                  </button>
-                </li>
-              );
-            })}
+                  <XMarkIcon className="w-3.5 h-3.5" />
+                </button>
+              </li>
+            ))}
           </ul>
         </div>
       )}

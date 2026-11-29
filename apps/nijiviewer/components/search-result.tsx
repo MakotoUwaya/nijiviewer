@@ -6,10 +6,12 @@ import {
   UserGroupIcon,
 } from '@heroicons/react/24/outline';
 import { Card, CardBody, Image, Link } from '@heroui/react';
+import NextLink from 'next/link';
 import { useId } from 'react';
 
 import { FavoriteButton } from '@/components/favorite-button';
-import { getChannelGroup, type Channel } from '@/lib/holodex';
+import { type Channel, getChannelGroup } from '@/lib/holodex';
+import { getImageUrl } from '@/lib/image-utils';
 
 export function getElapsedTime(dateString: string): string {
   const date = new Date(dateString);
@@ -37,122 +39,115 @@ export function getElapsedTime(dateString: string): string {
 
 export function SearchResult({ channel }: { channel: Channel }) {
   const twitterIconId = useId();
+  const group = getChannelGroup(channel);
+
   return (
-    <Card>
-      <CardBody>
-        <div className="flex gap-4">
-          {/* モバイル表示 */}
-          <div className="md:hidden w-24 h-24">
+    <Card className="bg-content1 border border-divider hover:border-default-300 dark:hover:border-default-200 shadow-none rounded-xl transition-colors duration-150">
+      <CardBody className="p-4">
+        <div className="flex gap-4 items-start">
+          <NextLink
+            href={`/liver/${channel.id}`}
+            className="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 rounded-xl overflow-hidden bg-content2 border border-divider/60"
+          >
             <Image
               alt={channel.name}
-              className="object-cover rounded-lg"
-              height={96}
-              src={channel.photo}
-              width={96}
+              className="w-full h-full object-cover"
+              removeWrapper
+              radius="none"
+              src={getImageUrl(channel.photo)}
+              crossOrigin="anonymous"
             />
-          </div>
-          {/* デスクトップ表示 */}
-          <div className="hidden md:block w-32 h-32">
-            <Image
-              alt={channel.name}
-              className="object-cover rounded-lg"
-              height={128}
-              src={channel.photo}
-              width={128}
-            />
-          </div>
-          <div className="flex-1">
-            <div className="flex flex-col md:flex-row md:items-center md:gap-4 mb-2">
-              <div className="flex items-center gap-2">
-                <Link className="text-lg font-bold line-clamp-2" href={`/liver/${channel.id}`}>
+          </NextLink>
+
+          <div className="flex-1 min-w-0 space-y-2">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <Link
+                  as={NextLink}
+                  className="text-base sm:text-lg font-bold text-foreground hover:text-primary line-clamp-1 leading-snug"
+                  href={`/liver/${channel.id}`}
+                >
                   {channel.name}
                 </Link>
-                <FavoriteButton liverId={channel.id} />
+                {channel.english_name && channel.english_name !== channel.name && (
+                  <p className="text-xs text-default-500 truncate mt-0.5">{channel.english_name}</p>
+                )}
               </div>
-              {channel.english_name && (
-                <span className="hidden md:block text-default-500">{channel.english_name}</span>
+              <FavoriteButton liverId={channel.id} className="flex-shrink-0" />
+            </div>
+
+            <div className="text-xs font-medium text-default-600 truncate">
+              {channel.org || 'Independent'}
+              {group ? ` / ${group}` : ''}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-default-500 tabular-nums">
+              <span className="inline-flex items-center gap-1">
+                <UserGroupIcon className="w-3.5 h-3.5 flex-shrink-0" />
+                <span>
+                  {channel.subscriber_count
+                    ? Number(channel.subscriber_count).toLocaleString('ja-JP')
+                    : 'N/A'}
+                </span>
+              </span>
+
+              {channel.video_count && (
+                <span className="hidden sm:inline">
+                  {Number(channel.video_count).toLocaleString('ja-JP')} videos
+                </span>
+              )}
+
+              {channel.clip_count && (
+                <span className="hidden sm:inline">
+                  {Number(channel.clip_count).toLocaleString('ja-JP')} clips
+                </span>
+              )}
+
+              {channel.published_at && (
+                <span className="inline-flex items-center gap-1">
+                  <CalendarIcon className="w-3.5 h-3.5 flex-shrink-0" />
+                  <span>
+                    {`${new Date(channel.published_at).toLocaleDateString('ja-JP', {
+                      year: 'numeric',
+                      month: 'long',
+                    })}${getElapsedTime(channel.published_at)}`}
+                  </span>
+                </span>
               )}
             </div>
-            <div className="flex flex-col gap-1 text-default-500 text-sm">
-              <div className="flex flex-col md:flex-row md:gap-6">
-                <div className="flex items-center gap-1">
-                  <UserGroupIcon className="w-4 h-4" />
-                  <span>
-                    {channel.subscriber_count
-                      ? Number(channel.subscriber_count).toLocaleString('ja-JP')
-                      : 'N/A'}
-                  </span>
-                </div>
-                {channel.view_count && (
-                  <div className="hidden md:flex items-center gap-1">
-                    {Number(channel.view_count).toLocaleString('ja-JP')} views
-                  </div>
-                )}
-                {channel.video_count && (
-                  <div className="hidden md:flex items-center gap-1">
-                    {Number(channel.video_count).toLocaleString('ja-JP')} videos
-                  </div>
-                )}
-                {channel.clip_count && (
-                  <div className="hidden md:flex items-center gap-1">
-                    {Number(channel.clip_count).toLocaleString('ja-JP')} clips
-                  </div>
-                )}
-              </div>
 
-              <div className="flex flex-col md:flex-row md:gap-6 mt-1">
-                <div>
-                  {channel.org || 'Independent'}{' '}
-                  {getChannelGroup(channel) ? `/ ${getChannelGroup(channel)}` : ''}
-                </div>
-                <div className="flex items-center gap-1">
-                  <CalendarIcon className="w-4 h-4" />
-                  <span>
-                    {channel.published_at
-                      ? `${new Date(channel.published_at).toLocaleDateString('ja-JP', {
-                          year: 'numeric',
-                          month: 'long',
-                        })}${getElapsedTime(channel.published_at)}`
-                      : 'Unknown'}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-col md:flex-row md:gap-6 mt-1">
-                {channel.twitter && (
-                  <div className="flex items-center gap-1">
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="w-4 h-4 fill-current"
-                      role="img"
-                      aria-labelledby={twitterIconId}
-                    >
-                      <title id={twitterIconId}>Twitter/X アイコン</title>
-                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                    </svg>
-                    <Link
-                      href={`https://x.com/${channel.twitter}`}
-                      isExternal
-                      className="text-blue-500 hover:text-blue-600 flex items-center gap-1"
-                    >
-                      @{channel.twitter}
-                      <ArrowTopRightOnSquareIcon className="w-3 h-3" />
-                    </Link>
-                  </div>
-                )}
-              </div>
-
-              {channel.description && (
-                <div
-                  className="hidden md:block mt-2 text-sm"
-                  title={channel.description.length > 100 ? channel.description : undefined}
+            {channel.twitter && (
+              <div>
+                <Link
+                  href={`https://x.com/${channel.twitter}`}
+                  isExternal
+                  className="inline-flex items-center gap-1 text-xs text-default-500 hover:text-primary transition-colors"
                 >
-                  {channel.description.length > 100
-                    ? `${channel.description.slice(0, 100)}...`
-                    : channel.description}
-                </div>
-              )}
-            </div>
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="w-3.5 h-3.5 fill-current flex-shrink-0"
+                    role="img"
+                    aria-labelledby={twitterIconId}
+                  >
+                    <title id={twitterIconId}>Twitter/X アイコン</title>
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                  <span>@{channel.twitter}</span>
+                  <ArrowTopRightOnSquareIcon className="w-3 h-3" />
+                </Link>
+              </div>
+            )}
+
+            {channel.description && (
+              <div className="hidden sm:block pt-0.5">
+                <p
+                  className="text-xs text-default-500 leading-relaxed line-clamp-2"
+                  title={channel.description}
+                >
+                  {channel.description}
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </CardBody>
@@ -162,7 +157,7 @@ export function SearchResult({ channel }: { channel: Channel }) {
 
 export function SearchResultList({ channels }: { channels: Channel[] }) {
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       {channels.map((channel) => (
         <SearchResult key={channel.id} channel={channel} />
       ))}

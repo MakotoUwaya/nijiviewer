@@ -24,30 +24,17 @@ describe('Home page (app/page.tsx)', () => {
     homeContentMock.mockClear();
   });
 
-  it('fetches live videos for Nijisanji, keeps only top 3 live by viewers', async () => {
-    const live1 = mockStreamVideo({
-      id: 'v1',
-      status: 'live',
-      live_viewers: 100,
-    });
-    const live2 = mockStreamVideo({
-      id: 'v2',
-      status: 'live',
-      live_viewers: 500,
-    });
-    const live3 = mockStreamVideo({
-      id: 'v3',
-      status: 'live',
-      live_viewers: 300,
-    });
-    const live4 = mockStreamVideo({
-      id: 'v4',
-      status: 'live',
-      live_viewers: 50,
-    });
+  it('fetches live videos for Nijisanji, sorts by viewers, and limits to top 12', async () => {
+    const videos = Array.from({ length: 14 }, (_, idx) =>
+      mockStreamVideo({
+        id: `v${idx + 1}`,
+        status: 'live',
+        live_viewers: (idx + 1) * 100,
+      }),
+    );
     const upcoming = mockPlaceholderVideo({ id: 'u1' });
 
-    fetchLiveVideosMock.mockResolvedValue([upcoming, live1, live2, live3, live4]);
+    fetchLiveVideosMock.mockResolvedValue([upcoming, ...videos]);
 
     const tree = await Home();
     const { render } = await import('@testing-library/react');
@@ -56,11 +43,12 @@ describe('Home page (app/page.tsx)', () => {
     expect(fetchLiveVideosMock).toHaveBeenCalledWith('Nijisanji');
     expect(homeContentMock).toHaveBeenCalled();
     const [propsArg] = homeContentMock.mock.calls[0];
-    expect(propsArg.liveVideos).toEqual([live2, live3, live1]);
+    expect(propsArg.liveVideos).toHaveLength(12);
+    expect(propsArg.liveVideos[0].id).toBe('v14');
+    expect(propsArg.liveVideos[11].id).toBe('v3');
   });
 
   it('treats videos without live_viewers as 0 when sorting', async () => {
-    // Three videos, two missing live_viewers, force sort to compare both branches.
     const live1 = mockStreamVideo({ id: 'v1', status: 'live' });
     delete (live1 as { live_viewers?: number }).live_viewers;
     const live2 = mockStreamVideo({
@@ -78,7 +66,6 @@ describe('Home page (app/page.tsx)', () => {
     render(tree);
 
     const [propsArg] = homeContentMock.mock.calls[0];
-    // v2 (10) ranks first; the two zero-viewer entries follow.
     expect(propsArg.liveVideos[0].id).toBe('v2');
     expect(
       propsArg.liveVideos
