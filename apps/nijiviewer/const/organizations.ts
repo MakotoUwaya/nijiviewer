@@ -37,6 +37,11 @@ const organizations = {
     name: 'ゆにれいど',
     channelId: 'UCKofJjNEmQ3LwERp3pRVxtw',
   },
+  UltraLMTM: {
+    id: 'UltraLMTM',
+    name: 'ウルトラリミテム',
+    channelId: 'UCKF1MD2q4prAsaQapJnKzuA',
+  },
 } as const satisfies Record<string, Organization>;
 export type OrganizationId = keyof typeof organizations;
 
