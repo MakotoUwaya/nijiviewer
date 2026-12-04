@@ -179,7 +179,7 @@ importers:
         specifier: 18.0.10
         version: 18.0.10
       husky:
-        specifier: ^9.1.7
+        specifier: 9.1.7
         version: 9.1.7
       istanbul-lib-coverage:
         specifier: 3.2.2
@@ -191,7 +191,7 @@ importers:
         specifier: 3.2.0
         version: 3.2.0
       lint-staged:
-        specifier: ^17.6.3
+        specifier: 17.6.3
         version: 17.6.3
       msw:
         specifier: 3.0.7
