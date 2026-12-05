@@ -415,8 +415,8 @@ importers:
         specifier: 5.1.1
         version: 5.1.1(@vitest/browser@5.1.1)(vitest@5.1.1)
       chromatic:
-        specifier: 18.15.1
-        version: 18.15.1(@chromatic-com/vitest@1.1.0(vitest@5.1.1))
+        specifier: 18.17.0
+        version: 18.17.0(@chromatic-com/vitest@1.1.0(vitest@5.1.1))
       cross-env:
         specifier: 10.1.0
         version: 10.1.0
@@ -4663,8 +4663,8 @@ packages:
     resolution: {integrity: sha512-Ec2Z7wpcKBiMpR7DxteoqS/sq5G5d2A4fpxzPv6+fD7xNNdrTghn7L11YwV5EN1B3i72Erc3XVT5FkWIDx90+A==}
     engines: {node: '>= 22.22'}
 
-  chromatic@18.15.1:
-    resolution: {integrity: sha512-h8wshAe1nvfBlCVnAoYno264pAF5CCwebpau6DzGUqBTZ6dIeDFl+LDMHkVfYthEDJp37XT9f0EFgh98jEFyfQ==}
+  chromatic@18.17.0:
+    resolution: {integrity: sha512-rmEHLyyloOhHXqBRb7Jg2rum8RUtLyR+9lcTek6o2q4y/pwU3ORlwaPUVXHVAwmCCUfvgc+IhrRm5NNMkn1swQ==}
     engines: {node: '>=22.0.0'}
     hasBin: true
     peerDependencies:
@@ -6878,7 +6878,7 @@ snapshots:
   '@chromatic-com/storybook@5.6.0(@chromatic-com/vitest@1.1.0(vitest@5.1.1))(storybook@10.6.7(@types/react@19.3.0)(react@19.3.1))':
     dependencies:
       '@neoconfetti/react': 1.0.0
-      chromatic: 18.15.1(@chromatic-com/vitest@1.1.0(vitest@5.1.1))
+      chromatic: 18.17.0(@chromatic-com/vitest@1.1.0(vitest@5.1.1))
       jsonfile: 6.2.1
       storybook: 10.6.7(@types/react@19.3.0)(react@19.3.1)
       strip-ansi: 7.2.0
@@ -11196,7 +11196,7 @@ snapshots:
     dependencies:
       readdirp: 5.1.1
 
-  chromatic@18.15.1(@chromatic-com/vitest@1.1.0(vitest@5.1.1)):
+  chromatic@18.17.0(@chromatic-com/vitest@1.1.0(vitest@5.1.1)):
     dependencies:
       semver: 7.8.6
     optionalDependencies:
