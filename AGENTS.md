@@ -38,7 +38,7 @@ Turborepo モノレポ（メインアプリ: `apps/nijiviewer`）。新規アプ
 
 ### 画像ルーティング
 
-外部画像は CORS 及び referer 検証のため、必ず `lib/image-utils.ts` の `getImageUrl()` → `/api/image-proxy` を経由すること（data URI・相対パスはそのまま通過）。
+外部画像は `lib/image-utils.ts` の `getImageUrl()` を通して参照すること。Referer 付与が必須な許可ドメイン（`hdslb.com` / `bilibili.com`）のみ `/api/image-proxy` を経由し、YouTube / Holodex 等の通常画像は Vercel Fast Origin Transfer 消費を抑えるためブラウザから直接読み込む（data URI・相対パスもそのまま通過）。`/api/image-proxy` は許可ドメイン制限および同一オリジン検証（`Sec-Fetch-Site` / `Referer` / `Origin`）を必須とする。
 
 ### テスト・Storybook
 

@@ -69,7 +69,7 @@ export default function VideoCardClip(video: ClipVideo & { started: boolean }): 
               onError={() => {
                 if (!useHqFallback) setUseHqFallback(true);
               }}
-              crossOrigin="anonymous"
+              referrerPolicy="no-referrer"
             />
             {video.duration > 0 && (
               <div className="absolute bottom-2 right-2 bg-black/80 text-white text-[11px] font-medium leading-none px-1.5 py-1 rounded-md z-20 tabular-nums">

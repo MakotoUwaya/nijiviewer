@@ -112,7 +112,7 @@ export default function VideoCardStream(
               onError={() => {
                 if (!useHqFallback) setUseHqFallback(true);
               }}
-              crossOrigin="anonymous"
+              referrerPolicy="no-referrer"
             />
             {isMembersOnly && (
               <div className="absolute top-2 left-2 z-20 bg-black/75 backdrop-blur-sm text-amber-300 text-[11px] font-medium px-2 py-0.5 rounded-md flex items-center gap-1">
