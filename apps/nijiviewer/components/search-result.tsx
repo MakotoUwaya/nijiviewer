@@ -55,7 +55,7 @@ export function SearchResult({ channel }: { channel: Channel }) {
               removeWrapper
               radius="none"
               src={getImageUrl(channel.photo)}
-              crossOrigin="anonymous"
+              referrerPolicy="no-referrer"
             />
           </NextLink>
 

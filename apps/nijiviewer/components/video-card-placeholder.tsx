@@ -50,7 +50,7 @@ export default function VideoCardPlaceholder(
               removeWrapper
               radius="none"
               src={getImageUrl(video.thumbnail)}
-              crossOrigin="anonymous"
+              referrerPolicy="no-referrer"
             />
             <div className="absolute top-2 left-2 z-20 bg-black/75 backdrop-blur-sm text-white text-[11px] font-medium px-2 py-0.5 rounded-md flex items-center gap-1">
               <span>{domain}</span>

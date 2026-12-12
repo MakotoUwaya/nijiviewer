@@ -81,7 +81,7 @@ export default function LiverProfile({ channel }: LiverProfileProps) {
                 removeWrapper
                 radius="none"
                 src={getImageUrl(channel.photo)}
-                crossOrigin="anonymous"
+                referrerPolicy="no-referrer"
               />
             </div>
           </div>
